@@ -1,10 +1,11 @@
 // Vendored from @openuidev/react-lang@1.3.0 (dist/index.native.mjs), MIT License.
 // See LICENSE-openui-react-lang. The npm package resolves its web build under
 // Paseo's plugin compiler and pulls in DOM-only devtools, so the React Native
-// build is kept here. Changes: the source map comment is removed, and lang-core
-// is imported from the vendored copy in shared/vendor/lang-core.
+// build is kept here. Changes: the source map comment is removed, lang-core is
+// imported from the vendored copy in shared/vendor/lang-core, and observability
+// from the vendored copy in ./observability.
 import { ACTION_STEPS, ACTION_STEPS as ACTION_STEPS$1, BuiltinActionType, BuiltinActionType as BuiltinActionType$1, ToolNotFoundError, ToolNotFoundError as ToolNotFoundError$1, action, buildMessage, builtInValidators, createLibrary as createLibrary$1, createParser, createQueryManager, createStore, createStreamingParser, createStreamingParser as createStreamingParser$1, dataSources, defineAction, defineComponent as defineComponent$1, defineFunction, enrichErrors, evaluate, evaluateRoot, extractToolResult, extractToolResult as extractToolResult$1, generatePrompt, generateSystemPrompt, isElementNode, isReactiveAssign, markReactive, mergeStatements, parseMessage, parseMessage as parseMessage$1, parseRules, parseStructuredRules, resolveStateField, steps, tagSchemaId, validate, validate as validate$1 } from "../../shared/vendor/lang-core/index.mjs";
-import { observability } from "@openuidev/observability";
+import { observability } from "./observability/index.mjs";
 import React, { Component, Fragment, createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";

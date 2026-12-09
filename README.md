@@ -119,14 +119,15 @@ The build bundles React, `@openuidev/react-ui` and its styles into one HTML stri
 
 ### Vendored packages
 
-Two OpenUI packages are vendored, both version 1.3.0 and MIT licensed:
+Three OpenUI packages are vendored, all MIT licensed, so the plugin has no runtime npm dependencies and installs from Git without an npm step:
 
-- `shared/vendor/lang-core/` is `@openuidev/lang-core`. Its imports of `zod/v4` and `zod/v4/core` point at `zod`. Paseo's compiler treats every `zod/*` path as external, and the app gives plugin client code only `zod` itself, so the unchanged package fails to load in the app.
-- `client/vendor/react-lang.native.mjs` is the React Native build of `@openuidev/react-lang`, importing the vendored lang-core. The npm package resolves to its web build under Paseo's compiler and depends on DOM-only devtools.
+- `shared/vendor/lang-core/` is `@openuidev/lang-core` 1.3.0. Its imports of `zod/v4` and `zod/v4/core` point at `zod`. Paseo's compiler treats every `zod/*` path as external, and the app gives plugin client code only `zod` itself, so the unchanged package fails to load in the app.
+- `client/vendor/react-lang.native.mjs` is the React Native build of `@openuidev/react-lang` 1.3.0, importing the vendored lang-core and observability. The npm package resolves to its web build under Paseo's compiler and depends on DOM-only devtools.
+- `client/vendor/observability/` is `@openuidev/observability` 0.0.4, unchanged. It is the event bus react-lang reports to; nothing in the plugin listens to it.
 
 To update them, copy the `dist` files from the new releases and repeat the import changes described in each file's header comment.
 
-Neither package is an npm dependency of the plugin, so OpenUI's install-time telemetry script never runs. The plugin's server process sets `OPENUI_TELEMETRY_DISABLED=1`, and the web renderer's page is allowed no network origins.
+None of them is an npm dependency, so OpenUI's install-time telemetry script never runs. The plugin's server process sets `OPENUI_TELEMETRY_DISABLED=1`, and the web renderer's page is allowed no network origins.
 
 ## License
 
