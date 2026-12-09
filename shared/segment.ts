@@ -21,12 +21,18 @@ function closesFence(line: string, fence: OpenFence): boolean {
   return marker[0] === fence.char && marker.length >= fence.length && match[2].trim() === "";
 }
 
-/** True when the text contains an OpenUI fence opener, complete or still streaming. */
+/** Normalizes CRLF/CR line endings so fence detection and extracted code stay clean. */
+function normalizeNewlines(text: string): string {
+  return text.includes("\r") ? text.replace(/\r\n?/g, "\n") : text;
+}
+
+/** Fast check: true when the text may contain an OpenUI fence opener, complete or streaming. */
 export function hasOpenUiFence(text: string): boolean {
-  return /(^|\n) {0,3}(`{3,}|~{3,})\s*openui(-lang)?\b/.test(text);
+  return /(^|\r?\n) {0,3}(`{3,}|~{3,})\s*openui(-lang)?\b/.test(text);
 }
 
 export function splitOpenUi(text: string, streaming: boolean): Segment[] {
+  const normalized = normalizeNewlines(text);
   const segments: Segment[] = [];
   let prose: string[] = [];
   let code: string[] = [];
@@ -39,7 +45,7 @@ export function splitOpenUi(text: string, streaming: boolean): Segment[] {
     prose = [];
   };
 
-  for (const line of text.split("\n")) {
+  for (const line of normalized.split("\n")) {
     if (fence) {
       if (closesFence(line, fence)) {
         if (fence.openui) {

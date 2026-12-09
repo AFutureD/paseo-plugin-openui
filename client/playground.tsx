@@ -1,20 +1,30 @@
 import type { PluginScreenProps } from "@getpaseo/plugin/client";
 import { ScrollView, TextInput } from "@getpaseo/plugin/client/ui";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { actionToMessage } from "../shared/action-message";
+import { actionToMessage, type ActionLike } from "../shared/action-message";
 import { EXAMPLES } from "../shared/examples";
 import { OpenUiBlock } from "./block";
-import type { ActionEvent } from "./openui";
 import { MONOSPACE } from "./theme";
+
+const EDIT_DEBOUNCE_MS = 120;
 
 /** Edit OpenUI Lang and see it render live. Actions are shown instead of sent. */
 export function PlaygroundScreen({ theme, layout }: PluginScreenProps) {
   const [code, setCode] = useState(EXAMPLES[0].code);
+  const [debouncedCode, setDebouncedCode] = useState(EXAMPLES[0].code);
   const [lastAction, setLastAction] = useState<string | null>(null);
-  const onAction = (event: ActionEvent) => {
+
+  // Debounce rapid edits so large OpenUI programs stay smooth while typing.
+  useEffect(() => {
+    const handle = setTimeout(() => setDebouncedCode(code), EDIT_DEBOUNCE_MS);
+    return () => clearTimeout(handle);
+  }, [code]);
+
+  const onAction = useCallback((event: ActionLike) => {
     setLastAction(event.type === "open_url" ? `Open URL: ${String(event.params?.url ?? "")}` : actionToMessage(event));
-  };
+  }, []);
+
   const editor = (
     <View style={{ gap: 8, flex: layout.compact ? undefined : 1 }}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -27,6 +37,7 @@ export function PlaygroundScreen({ theme, layout }: PluginScreenProps) {
               accessibilityState={{ selected: active }}
               onPress={() => {
                 setCode(example.code);
+                setDebouncedCode(example.code);
                 setLastAction(null);
               }}
               style={{
@@ -70,7 +81,7 @@ export function PlaygroundScreen({ theme, layout }: PluginScreenProps) {
   );
   const preview = (
     <View style={{ gap: 10, flex: layout.compact ? undefined : 1 }}>
-      <OpenUiBlock code={code} complete theme={theme} compact={layout.compact} onAction={onAction} />
+      <OpenUiBlock code={debouncedCode} complete theme={theme} compact={layout.compact} onAction={onAction} />
       {lastAction ? (
         <View style={{ padding: 10, borderRadius: 8, backgroundColor: theme.colors.surface2, gap: 4 }}>
           <Text style={{ color: theme.colors.foregroundMuted, fontSize: 11 }}>An agent would receive:</Text>
@@ -82,7 +93,10 @@ export function PlaygroundScreen({ theme, layout }: PluginScreenProps) {
     </View>
   );
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: theme.colors.surface0 }} contentContainerStyle={{ padding: layout.compact ? 12 : 24, gap: 16 }}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: theme.colors.surface0 }}
+      contentContainerStyle={{ padding: layout.compact ? 12 : 24, gap: 16 }}
+    >
       <Text style={{ color: theme.colors.foregroundMuted, fontSize: 13 }}>
         Agents write these programs in ```openui-lang blocks. Edit one to see how it renders.
       </Text>

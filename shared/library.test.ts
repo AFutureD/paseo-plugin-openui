@@ -43,3 +43,22 @@ test("prompt size stays reasonable", () => {
   // Roughly 4 characters per token.
   assert.ok(withState.length < 40_000, `prompt is ${withState.length} characters`);
 });
+
+test("extended native components parse cleanly", () => {
+  const code = `root = Card([ih, ctx, stacked, scatter, carousel, form, ib], [src])
+ih = InlineHeader("Overview", "Extended component smoke test")
+ctx = ContextCardBlock([ContextCardItem("a", "Card A", "Summary", "info", "rocket"), ContextCardItem("b", "Card B", "Details", "success", "shield-check")], @ToAssistant("Explore"))
+stacked = SingleStackedBarChart(["A", "B"], [60, 40])
+scatter = ScatterChart([ScatterSeries("S1", [Point(1, 2, 5, "p1"), Point(3, 4)])], "X", "Y")
+carousel = Carousel([[TextContent("Slide 1")], [TextContent("Slide 2")]], "card")
+form = Form("ext", btns, [fc1, fc2, fc3])
+fc1 = FormControl("Tags", Chips("tags", "multiple", [ChipItem("a", "Alpha", "tag"), ChipItem("b", "Beta")], null, ["a"]))
+fc2 = FormControl("Choice", OptionCards("choice", "single", [OptionCard("x", "X", "Desc", "cpu")], {required: true}, "x"))
+fc3 = FormControl("Dates", DatePicker("dates", "range"))
+btns = Buttons([Button("Go", @ToAssistant("Go"), "primary"), IconButton("Refresh", "refresh-cw", @ToAssistant("Refresh"), "secondary", "circle")])
+ib = IconButton("Docs", "book-open", @OpenUrl("https://example.com"), "tertiary", "square")
+src = { title: "Spec", sourceName: "Docs", url: "https://example.com" }`;
+  const { result, errors } = blockingErrors(code);
+  assert.deepEqual(errors, []);
+  assert.equal(result.root?.typeName, "Card");
+});

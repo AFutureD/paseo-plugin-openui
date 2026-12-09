@@ -41,3 +41,13 @@ test("keeps multiple blocks in order", () => {
     ["text", "block", "text", "block"],
   );
 });
+
+test("normalizes CRLF line endings inside blocks", () => {
+  const text = `Intro\r\n\`\`\`openui-lang\r\nroot = Card([t])\r\nt = TextContent("hi")\r\n\`\`\`\r\nOutro`;
+  assert.equal(hasOpenUiFence(text), true);
+  assert.deepEqual(splitOpenUi(text, false), [
+    { kind: "text", text: "Intro" },
+    { kind: "block", code: 'root = Card([t])\nt = TextContent("hi")', complete: true },
+    { kind: "text", text: "Outro" },
+  ]);
+});

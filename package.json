@@ -1,6 +1,6 @@
 {
   "name": "paseo-plugin-openui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Paseo plugin: agents answer with OpenUI Lang generative UI rendered inline in the chat.",
   "keywords": [
     "paseo",

@@ -4,10 +4,8 @@ import { Component, useCallback, useMemo, useState, type ReactNode } from "react
 import { Pressable, Text, View } from "react-native";
 import { library } from "./library";
 import { Renderer, type ActionEvent, type OpenUIError } from "./openui";
+import { getBlockState, setBlockState } from "./state-cache";
 import { MONOSPACE, OpenUiThemeProvider, type OpenUiTheme } from "./theme";
-
-// Field values survive remounts (timeline virtualization, tab switches) for this app session.
-const stateCache = new Map<string, Record<string, unknown>>();
 
 export interface OpenUiBlockProps {
   code: string;
@@ -24,10 +22,10 @@ export interface OpenUiBlockProps {
 export function OpenUiBlock({ code, complete, stateKey, theme, compact, onAction, onRepair }: OpenUiBlockProps) {
   const [errors, setErrors] = useState<OpenUIError[]>([]);
   const value = useMemo<OpenUiTheme>(() => ({ theme, compact }), [theme, compact]);
-  const initialState = useMemo(() => (stateKey ? stateCache.get(stateKey) : undefined), [stateKey]);
+  const initialState = useMemo(() => (stateKey ? getBlockState(stateKey) : undefined), [stateKey]);
   const onStateUpdate = useCallback(
     (state: Record<string, unknown>) => {
-      if (stateKey) stateCache.set(stateKey, state);
+      if (stateKey) setBlockState(stateKey, state);
     },
     [stateKey],
   );

@@ -4,6 +4,8 @@
 
 export const ACTION_PREFIX = "[OpenUI]";
 
+const ALLOWED_URL_PROTOCOLS = new Set(["https:", "http:", "mailto:"]);
+
 export interface ActionLike {
   type: string;
   params?: Record<string, unknown>;
@@ -14,6 +16,26 @@ export interface ActionLike {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function safeJson(value: unknown): string {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+}
+
+/** Allows only safe external URL schemes for @OpenUrl actions. */
+export function isAllowedExternalUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return ALLOWED_URL_PROTOCOLS.has(parsed.protocol.toLowerCase());
+  } catch {
+    return false;
+  }
 }
 
 /** Field entries are stored as `{ value, componentType }`; keep only the values. */
@@ -53,15 +75,25 @@ export function actionToMessage(event: ActionLike): string {
   const lines = [`${ACTION_PREFIX} ${event.humanFriendlyMessage}`.trim()];
   const context = event.params?.context;
   if (context !== undefined && context !== null && context !== "") {
-    lines.push(`Context: ${typeof context === "string" ? context : JSON.stringify(context)}`);
+    lines.push(`Context: ${typeof context === "string" ? context : safeJson(context)}`);
   }
   const values = summarizeFormState(event.formState, event.formName);
-  if (values) lines.push(`Form values: ${JSON.stringify(values)}`);
+  if (values) lines.push(`Form values: ${safeJson(values)}`);
   return lines.join("\n");
+}
+
+/** Picks a backtick fence longer than any backtick run inside `code` so the block cannot break out. */
+function safeBacktickFence(code: string): string {
+  let longest = 2;
+  for (const match of code.matchAll(/`+/g)) {
+    if (match[0].length > longest) longest = match[0].length;
+  }
+  return "`".repeat(longest + 1);
 }
 
 /** Sends the parser's errors back to the agent so it can rewrite the block. */
 export function repairMessage(code: string, errors: { code: string; message: string }[]): string {
   const list = errors.map((error) => `- ${error.code}: ${error.message}`).join("\n");
-  return `${ACTION_PREFIX} The last OpenUI block did not render cleanly. Fix it and send the corrected block.\n\nErrors:\n${list}\n\nBlock:\n\`\`\`openui-lang\n${code}\n\`\`\``;
+  const fence = safeBacktickFence(code);
+  return `${ACTION_PREFIX} The last OpenUI block did not render cleanly. Fix it and send the corrected block.\n\nErrors:\n${list}\n\nBlock:\n${fence}openui-lang\n${code}\n${fence}`;
 }

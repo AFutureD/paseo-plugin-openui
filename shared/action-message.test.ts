@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actionToMessage, summarizeFormState } from "./action-message.ts";
+import { actionToMessage, isAllowedExternalUrl, repairMessage, summarizeFormState } from "./action-message.ts";
 
 test("button without a form sends its label", () => {
   assert.equal(actionToMessage({ type: "continue_conversation", humanFriendlyMessage: "Show details" }), "[OpenUI] Show details");
@@ -26,4 +26,20 @@ test("context and $variables are included", () => {
     formState: { $plan: "team" },
   });
   assert.equal(message, '[OpenUI] Approve\nContext: {"id":42}\nForm values: {"$plan":"team"}');
+});
+
+test("allows only safe external URL protocols", () => {
+  assert.equal(isAllowedExternalUrl("https://example.com/docs"), true);
+  assert.equal(isAllowedExternalUrl("http://localhost:3000"), true);
+  assert.equal(isAllowedExternalUrl("mailto:team@example.com"), true);
+  assert.equal(isAllowedExternalUrl("javascript:alert(1)"), false);
+  assert.equal(isAllowedExternalUrl("file:///etc/passwd"), false);
+  assert.equal(isAllowedExternalUrl("data:text/html,hi"), false);
+  assert.equal(isAllowedExternalUrl("not a url"), false);
+});
+
+test("repairMessage picks a fence longer than backticks inside code", () => {
+  const msg = repairMessage('root = Card([c])\nc = CodeBlock("md", "```js\\n1\\n```")', [{ code: "err", message: "bad" }]);
+  assert.ok(msg.includes("````openui-lang\n"));
+  assert.ok(msg.endsWith("\n````"));
 });

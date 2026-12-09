@@ -9,8 +9,10 @@ import {
   CardHeaderView,
   CardView,
   CodeBlockView,
+  ContextCardBlockView,
   EntityListView,
   ImageView,
+  InlineHeaderView,
   ListBlockView,
   MarkdownView,
   MetricView,
@@ -27,6 +29,8 @@ import {
   HorizontalBarChartView,
   LineChartView,
   PieChartView,
+  ScatterChartView,
+  SingleStackedBarChartView,
   TableView,
 } from "./components/data";
 import type { RenderProps } from "./components/helpers";
@@ -34,17 +38,21 @@ import {
   ButtonView,
   ButtonsView,
   CheckBoxGroupView,
+  ChipsView,
+  DatePickerView,
   FollowUpBlockView,
   FormControlView,
   FormView,
+  IconButtonView,
   InputView,
+  OptionCardsView,
   RadioGroupView,
   SelectView,
   SliderView,
   SwitchGroupView,
   TextAreaView,
 } from "./components/inputs";
-import { AccordionView, StackView, TabsView } from "./components/layout";
+import { AccordionView, CarouselView, SectionBlockView, StackView, TabsView } from "./components/layout";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Renderer = FunctionComponent<RenderProps<any>>;
@@ -55,6 +63,7 @@ const DataOnly: Renderer = () => null;
 const renderers: Record<ComponentName, Renderer> = {
   Card: CardView,
   CardHeader: CardHeaderView,
+  InlineHeader: InlineHeaderView,
   TextContent: TextContentView,
   MarkDownRenderer: MarkdownView,
   Callout: CalloutView,
@@ -63,6 +72,8 @@ const renderers: Record<ComponentName, Renderer> = {
   Separator: SeparatorView,
   Tag: TagView,
   TagBlock: TagBlockView,
+  ContextCardBlock: ContextCardBlockView,
+  ContextCardItem: DataOnly,
   Metric: MetricView,
   Progress: ProgressView,
   Steps: StepsView,
@@ -77,6 +88,10 @@ const renderers: Record<ComponentName, Renderer> = {
   LineChart: LineChartView,
   AreaChart: AreaChartView,
   PieChart: PieChartView,
+  SingleStackedBarChart: SingleStackedBarChartView,
+  ScatterChart: ScatterChartView,
+  ScatterSeries: DataOnly,
+  Point: DataOnly,
   Series: DataOnly,
   Form: FormView,
   FormControl: FormControlView,
@@ -84,6 +99,7 @@ const renderers: Record<ComponentName, Renderer> = {
   TextArea: TextAreaView,
   Select: SelectView,
   SelectItem: DataOnly,
+  DatePicker: DatePickerView,
   Slider: SliderView,
   CheckBoxGroup: CheckBoxGroupView,
   CheckBoxItem: DataOnly,
@@ -91,7 +107,12 @@ const renderers: Record<ComponentName, Renderer> = {
   RadioItem: DataOnly,
   SwitchGroup: SwitchGroupView,
   SwitchItem: DataOnly,
+  Chips: ChipsView,
+  ChipItem: DataOnly,
+  OptionCards: OptionCardsView,
+  OptionCard: DataOnly,
   Button: ButtonView,
+  IconButton: IconButtonView,
   Buttons: ButtonsView,
   FollowUpBlock: FollowUpBlockView,
   FollowUpItem: DataOnly,
@@ -100,6 +121,9 @@ const renderers: Record<ComponentName, Renderer> = {
   TabItem: DataOnly,
   Accordion: AccordionView,
   AccordionItem: DataOnly,
+  SectionBlock: SectionBlockView,
+  SectionItem: DataOnly,
+  Carousel: CarouselView,
 };
 
 export const library = createLibrary({
