@@ -1,0 +1,15 @@
+{
+  "id": "openui",
+  "name": "OpenUI",
+  "description": "Agents answer with OpenUI Lang: charts, tables, forms and plans rendered inline in the chat.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.20.0"
+  },
+  "translations": {
+    "zh-CN": {
+      "name": "OpenUI",
+      "description": "让 Agent 用 OpenUI Lang 回答：图表、表格、表单和计划直接渲染在对话里。"
+    }
+  }
+}

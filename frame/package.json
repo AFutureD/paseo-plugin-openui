@@ -1,0 +1,22 @@
+{
+  "name": "paseo-plugin-openui-frame",
+  "private": true,
+  "description": "Builds the sandboxed page that renders OpenUI's official web components inside Paseo's HtmlFrame.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@openuidev/react-headless": "0.20.3",
+    "@openuidev/react-lang": "1.3.0",
+    "@openuidev/react-ui": "0.20.3",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "esbuild": "^0.25.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3",
+    "zustand": "^4.5.5"
+  }
+}
