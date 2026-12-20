@@ -2,7 +2,7 @@ OpenUI lets agents answer with interactive native UI inside the Paseo chat on de
 
 ## How it works
 
-When an interactive agent opens, the plugin appends the OpenUI Lang instructions (syntax, component signatures, and examples) to its system prompt. While the reply streams, the plugin splits it into prose and `openui-lang` blocks and renders each block natively in place. Blocks fill in progressively as lines arrive and follow your Paseo theme.
+When an interactive agent opens, the plugin appends a compact OpenUI Lang catalog index to its system prompt and attaches the `openui_docs` tool so the agent fetches exact component signatures, syntax rules, actions, or examples only when needed. When tools are disabled on a session (or when Full prompt mode is selected), it falls back to appending the full instructions directly. While the reply streams, the plugin splits it into prose and `openui-lang` blocks and renders each block natively in place. Blocks fill in progressively as lines arrive and follow your Paseo theme.
 
 Buttons, icon buttons, follow-up suggestions, clickable summary cards, and forms (including `OptionCards`, `Chips`, and `DatePicker`) send a message back to the agent prefixed with `[OpenUI]` and carrying form values as JSON. External links open only for `https:`, `http:`, and `mailto:` URLs. With reactive state enabled, sliders, chips, and selects can update a block without a new turn.
 
@@ -10,7 +10,8 @@ Buttons, icon buttons, follow-up suggestions, clickable summary cards, and forms
 
 - Composer **OpenUI** toggle: enable or disable OpenUI instructions for a single conversation without changing the global default.
 - Teach agents OpenUI Lang by default: adds instructions when an agent opens. Turning it off keeps already-written blocks rendering normally.
-- Reactive state: also teaches `$variables` and built-in functions for client-side reactivity.
+- Prompt delivery: choose between on-demand loading (short catalog index plus the `openui_docs` tool, with automatic fallback to the full prompt when tools are unavailable) and always injecting the full prompt.
+- Reactive state: also enables `$variables` and built-in functions for client-side reactivity.
 
 ## Tools
 

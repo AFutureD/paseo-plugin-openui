@@ -1,7 +1,17 @@
 import { useSettings, type PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { SettingsCard, SettingsSection, SettingsSwitch } from "@getpaseo/plugin/client/ui";
+import { SettingsCard, SettingsSection, SettingsSelect, SettingsSwitch } from "@getpaseo/plugin/client/ui";
 import { Text, View } from "react-native";
-import { DEFAULT_SETTINGS, openUiSettings, type OpenUiSettingsValues } from "../shared/settings";
+import {
+  DEFAULT_SETTINGS,
+  openUiSettings,
+  type OpenUiSettingsValues,
+  type PromptMode,
+} from "../shared/settings";
+
+const PROMPT_MODE_OPTIONS: readonly { label: string; value: PromptMode }[] = [
+  { label: "On-demand (index + tool)", value: "on-demand" },
+  { label: "Full prompt", value: "full" },
+];
 
 export function SettingsScreen({ theme }: PluginSurfaceProps) {
   const settings = useSettings(openUiSettings);
@@ -17,14 +27,22 @@ export function SettingsScreen({ theme }: PluginSurfaceProps) {
         <SettingsCard>
           <SettingsSwitch
             label="Teach agents OpenUI Lang by default"
-            hint="Adds the component list and syntax when an agent opens. You can also toggle OpenUI per conversation from the composer."
+            hint="Adds OpenUI Lang instructions when an agent opens. You can also toggle OpenUI per conversation from the composer."
             value={values.autoInstructions}
             disabled={settings.saving}
             onValueChange={(autoInstructions) => update({ autoInstructions })}
           />
+          <SettingsSelect
+            label="Prompt delivery"
+            hint="On-demand injects a short catalog index plus the openui_docs tool and falls back to the full prompt when tools are disabled."
+            value={values.promptMode}
+            options={PROMPT_MODE_OPTIONS}
+            disabled={settings.saving || !values.autoInstructions}
+            onValueChange={(promptMode) => update({ promptMode })}
+          />
           <SettingsSwitch
             label="Reactive state"
-            hint="Also teaches $variables and built-in functions, so sliders and selects can update a block without a new message. Makes the instructions longer."
+            hint="Also enables $variables and built-in functions so sliders and selects can update a block without a new message."
             value={values.reactiveState}
             disabled={settings.saving || !values.autoInstructions}
             onValueChange={(reactiveState) => update({ reactiveState })}

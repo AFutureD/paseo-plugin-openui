@@ -31,7 +31,7 @@ OpenUI's [build-agents guide](https://www.openui.com/docs/build-agents) asks for
 
 | OpenUI step | In this plugin |
 | --- | --- |
-| Backend adds the instructions generated from the component library to the system prompt | An `agent.open.before` hook appends them to interactive agents (`index.server.ts`), respecting both global settings and the per-conversation composer toggle. |
+| Backend adds the instructions generated from the component library to the system prompt | An `agent.open.before` hook injects a compact catalog index plus the on-demand `openui_docs` agent tool (`index.server.ts`, falling back to the full prompt when tools are disabled), respecting both global settings and the per-conversation composer toggle. |
 | Chat UI renders the streamed OpenUI Lang | A timeline transformer splits assistant replies into prose and `openui-lang` blocks (`client/timeline.tsx`), rendered natively with OpenUI's React Native `Renderer` (`client/block.tsx`). |
 | User actions go back to the agent as a new turn, with form values | `@ToAssistant` and follow-ups send the label and form values as JSON to the agent (`shared/action-message.ts`). `@OpenUrl` opens `https:`/`http:`/`mailto:` links safely. |
 
@@ -54,7 +54,7 @@ All components are built with pure React Native primitives and Paseo theme token
 - `/openui-playground` opens a live editor with instant preview.
 - The composer includes an **OpenUI** toggle to enable or disable OpenUI instructions per conversation.
 - The Command Center has entries for the playground, the demo, and the settings.
-- Settings > Plugins > OpenUI controls the default instruction injection and reactive state (`$variables` and built-in functions).
+- Settings > Plugins > OpenUI controls default instruction injection, **Prompt delivery** (`On-demand (index + tool)` vs `Full prompt`), and reactive state (`$variables` and built-in functions).
 
 ## Install
 
@@ -68,12 +68,13 @@ Or from a local clone: `paseo plugin install /absolute/path/to/paseo-plugin-open
 
 ```text
 index.client.tsx      App entry: composer toggle, commands, Command Center items, playground, settings, timeline
-index.server.ts       Daemon entry: system prompt instructions, settings, demo RPC
+index.server.ts       Daemon entry: system prompt index/full hook, `openui_docs` tool, settings, demo RPC
 client/               Runs in the Paseo app (React Native, desktop and mobile)
   components/         Native UI components (content, data, inputs, layout, safe-icon)
   state-cache.ts      Bounded LRU cache for per-block form and reactive state
   vendor/             React Native build of @openuidev/react-lang + observability
-shared/               Runs in both: component spec, prompt builder, block splitting, action formatting, settings
+shared/               Runs in both: component spec, prompt builder & doc slicer, block splitting, action formatting, settings
+  prompts/            Single-purpose prompt text modules (preamble, index rules, examples, tool description)
   vendor/lang-core/   @openuidev/lang-core, the OpenUI Lang parser
 ```
 

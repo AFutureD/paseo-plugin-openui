@@ -39,12 +39,14 @@ const entityRow = z.object({
   right: z.string(),
   rightVariant: z.enum(["text", "number"]).optional(),
 });
+tagSchemaId(entityRow, "EntityRow");
 
 const sourceItem = z.object({
   title: z.string(),
   sourceName: z.string().optional(),
   url: z.string().optional(),
 });
+tagSchemaId(sourceItem, "SourceItem");
 
 // ── Content ──────────────────────────────────────────────────────────────
 
@@ -606,17 +608,21 @@ const leafContent = [
   FollowUpBlock.ref,
 ] as const;
 
+const leafContentUnion = z.union(leafContent);
+tagSchemaId(leafContentUnion, "LeafContent");
+
 export const Stack = spec(
   "Stack",
   "Lays children out in a row or column; rows wrap on narrow screens",
   z.object({
-    children: z.array(z.union(leafContent)),
+    children: z.array(leafContentUnion),
     direction: z.enum(["row", "column"]).optional(),
     gap: z.enum(["none", "small", "medium", "large"]).optional(),
   }),
 );
 
-const sectionContent = z.union([...leafContent, Stack.ref]);
+const sectionContent = z.union([leafContentUnion, Stack.ref]);
+tagSchemaId(sectionContent, "SectionContent");
 
 export const TabItem = spec(
   "TabItem",
@@ -670,7 +676,7 @@ export const Card = spec(
   "Card",
   "Root container of every program; children stack top to bottom; optional sources renders a Sources strip",
   z.object({
-    children: z.array(z.union([...leafContent, Stack.ref, Tabs.ref, Accordion.ref, SectionBlock.ref, Carousel.ref])),
+    children: z.array(z.union([sectionContent, Tabs.ref, Accordion.ref, SectionBlock.ref, Carousel.ref])),
     sources: z.array(sourceItem).optional(),
   }),
 );
@@ -765,8 +771,9 @@ export const componentGroups: ComponentGroup[] = [
       "EntityList",
     ],
     notes: [
-      "- Use InlineHeader for subsection headings inside a Card; pass sources on Card([{title, sourceName, url}]) when citing real links.",
+      "- Use InlineHeader for subsection headings inside a Card; pass sources as the 2nd arg on Card([...], [{title, sourceName, url}]) when citing real links.",
       "- ContextCardBlock lays out 2+ summary cards side by side; pass an optional @ToAssistant action to make cards clickable.",
+      "- Shared types: SourceItem = {title: string, sourceName?: string, url?: string}; EntityRow = {left: string, right: string, rightVariant?: \"text\" | \"number\"}.",
     ],
   },
   {
@@ -843,6 +850,7 @@ export const componentGroups: ComponentGroup[] = [
     notes: [
       "- Use SectionBlock to divide long reports into collapsible or flat (isFoldable=false) sections; use Tabs for alternative views of the same data.",
       "- Carousel takes an array of slides (each slide is an array of components with the same structure).",
+      "- Shared child unions: LeafContent = any non-layout component (content, status, charts, Form, buttons, FollowUpBlock); SectionContent = LeafContent | Stack.",
     ],
   },
 ];

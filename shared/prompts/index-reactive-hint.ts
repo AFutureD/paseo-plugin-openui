@@ -1,0 +1,1 @@
+export const INDEX_REACTIVE_HINT_PROMPT = `- Reactive client-side state (\`$variables\`, \`@Set\`, \`@Reset\`, \`@Count\`/\`@Sum\`/\`@Filter\`/\`@Each\`) is enabled; query \`openui_docs({ topics: ["reactive"] })\` before using it.`;

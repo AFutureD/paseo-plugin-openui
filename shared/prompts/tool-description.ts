@@ -1,0 +1,1 @@
+export const OPENUI_DOCS_TOOL_DESCRIPTION = `Look up exact OpenUI Lang component signatures, syntax rules, actions, reactive state ($variables & @ functions), or examples on demand before emitting an openui-lang block. Query specific component names via \`components\` and/or reference topics via \`topics\`.`;
