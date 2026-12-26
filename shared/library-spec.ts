@@ -632,7 +632,7 @@ export const TabItem = spec(
 
 export const Tabs = spec(
   "Tabs",
-  "Alternative views, one visible at a time",
+  "Mutually exclusive views of the same data, one visible at a time (e.g., comparing modes or formats)",
   z.object({ items: z.array(TabItem.ref) }),
 );
 
@@ -656,7 +656,7 @@ export const SectionItem = spec(
 
 export const SectionBlock = spec(
   "SectionBlock",
-  "Divides a longer response into structured sections; pass isFoldable=false for flat open headings",
+  "Divides a longer response into vertical sections; prefer isFoldable=false so sections stay expanded in reading order",
   z.object({
     sections: z.array(SectionItem.ref),
     isFoldable: z.boolean().optional(),
@@ -848,7 +848,7 @@ export const componentGroups: ComponentGroup[] = [
     name: "Layout",
     components: ["Stack", "Tabs", "TabItem", "Accordion", "AccordionItem", "SectionBlock", "SectionItem", "Carousel"],
     notes: [
-      "- Use SectionBlock to divide long reports into collapsible or flat (isFoldable=false) sections; use Tabs for alternative views of the same data.",
+      "- Prefer vertical reading flow with SectionBlock(..., false) so sequential sections stay expanded top to bottom; use Tabs for mutually exclusive views of the same data.",
       "- Carousel takes an array of slides (each slide is an array of components with the same structure).",
       "- Shared child unions: LeafContent = any non-layout component (content, status, charts, Form, buttons, FollowUpBlock); SectionContent = LeafContent | Stack.",
     ],
